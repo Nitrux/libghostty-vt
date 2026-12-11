@@ -1,0 +1,28 @@
+libghostty-vt (1.0.2-4) unstable; urgency=medium
+
+  * Shorten the README to match the Distrobox packaging repository.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Fri, 11 Dec 2026 13:00:32 -0600
+
+libghostty-vt (1.0.2-3) unstable; urgency=medium
+
+  * Fetch the latest stable library release by default in the build script
+    and GitHub Actions workflow.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Fri, 11 Dec 2026 12:56:19 -0600
+
+libghostty-vt (1.0.2-2) unstable; urgency=medium
+
+  * Build and upload the library packages for arm64 as well as amd64.
+  * Document the MauiKit Terminal backend integration.
+  * Preserve the packaging revision when building the current release.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Fri, 11 Dec 2026 12:51:10 -0600
+
+libghostty-vt (1.0.2-1) unstable; urgency=medium
+
+  * Package the libghostty-vt runtime and development files for Nitrux.
+  * Build from signed library source and dependency archives with Zig.
+  * Add the GitHub Actions build and PackageCloud upload workflow.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Fri, 11 Dec 2026 12:30:58 -0600

@@ -1,0 +1,27 @@
+Source: libghostty-vt
+Section: libs
+Priority: optional
+Maintainer: Uri Herrera <uri_herrera@nxos.org>
+Build-Depends: debhelper-compat (= 13), pkg-config
+Standards-Version: 4.6.2
+Homepage: https://lib.ghostty.org/vt/
+Vcs-Browser: https://github.com/Nitrux/libghostty-vt
+Vcs-Git: https://github.com/Nitrux/libghostty-vt.git
+Rules-Requires-Root: no
+
+Package: libghostty-vt1
+Architecture: amd64 arm64
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Ghostty terminal emulation library
+ Terminal parser and state management from Ghostty, exposed through a C API.
+ This package contains the shared library, without the Ghostty terminal app.
+
+Package: libghostty-vt-dev
+Section: libdevel
+Architecture: amd64 arm64
+Multi-Arch: same
+Depends: libghostty-vt1 (= ${binary:Version}), ${misc:Depends}
+Description: development files for the Ghostty terminal emulation library
+ Headers, static library, pkg-config files and CMake package configuration
+ for applications using libghostty-vt.

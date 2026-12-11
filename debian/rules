@@ -1,0 +1,40 @@
+#!/usr/bin/make -f
+
+# SPDX-License-Identifier: BSD-3-Clause
+# Copyright 2026 Nitrux Latinoamericana S.C. <hello@nxos.org>
+
+include /usr/share/dpkg/architecture.mk
+
+ZIG ?= zig
+CPU := baseline
+ifeq ($(DEB_BUILD_ARCH),amd64)
+ifeq ($(DEB_HOST_ARCH),amd64)
+CPU := x86_64_v3
+endif
+endif
+ZIG_FLAGS = --system $(CURDIR)/vendor -Dcpu=$(CPU)
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	test "$(DEB_BUILD_ARCH)" = "$(DEB_HOST_ARCH)"
+
+override_dh_auto_build:
+	$(ZIG) build $(ZIG_FLAGS) -Doptimize=ReleaseFast --prefix /usr --prefix-lib-dir lib/$(DEB_HOST_MULTIARCH) --cache-dir $(CURDIR)/.zig-cache
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	$(ZIG) build test-lib-vt $(ZIG_FLAGS) --cache-dir $(CURDIR)/.zig-cache
+endif
+
+override_dh_auto_install:
+	DESTDIR=$(CURDIR)/debian/tmp $(ZIG) build $(ZIG_FLAGS) -Doptimize=ReleaseFast --prefix /usr --prefix-lib-dir lib/$(DEB_HOST_MULTIARCH) --cache-dir $(CURDIR)/.zig-cache
+	$(CC) -o debian/smoke debian/smoke.c $$(PKG_CONFIG_LIBDIR=$(CURDIR)/debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig pkg-config --define-variable=prefix=$(CURDIR)/debian/tmp/usr --cflags --libs libghostty-vt)
+	LD_LIBRARY_PATH=$(CURDIR)/debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH) debian/smoke
+
+override_dh_auto_clean:
+	rm -rf .zig-cache zig-out debian/smoke
+
+override_dh_missing:
+	dh_missing --fail-missing

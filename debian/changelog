@@ -1,3 +1,17 @@
+libghostty-vt (1.0.2-7) unstable; urgency=medium
+
+  * Limit package builds to source preparation, compilation and packaging.
+  * Remove upstream test execution, smoke checks and automatic Lintian runs.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Fri, 11 Dec 2026 14:13:00 -0600
+
+libghostty-vt (1.0.2-6) unstable; urgency=medium
+
+  * Skip the upstream test suite in automated package builds while keeping
+    the staged shared and static library smoke checks.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Fri, 11 Dec 2026 14:11:27 -0600
+
 libghostty-vt (1.0.2-5) unstable; urgency=medium
 
   * Normalize static archive member names before Debian stripping.

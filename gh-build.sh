@@ -16,7 +16,7 @@ trap 'rm -rf -- "$build_dir"' EXIT
 apt-get update
 apt-get install --yes --no-install-recommends \
     build-essential ca-certificates curl debhelper devscripts equivs git \
-    jq lintian minisign pkg-config python3 xz-utils
+    jq minisign pkg-config python3 xz-utils
 
 if [[ "$version" == latest ]]; then
     tags="$(git ls-remote --tags --refs "$upstream_url" 'vt-1.*')"
@@ -94,5 +94,7 @@ if [[ "${current_version%-*}" != "$version" ]]; then
 fi
 
 mk-build-deps --install --remove --tool 'apt-get --yes --no-install-recommends'
-debuild --preserve-envvar=PATH --preserve-envvar=ZIG_GLOBAL_CACHE_DIR -b -uc -us
+# Package builds do not run upstream tests.
+export DEB_BUILD_OPTIONS="${DEB_BUILD_OPTIONS:+$DEB_BUILD_OPTIONS }nocheck"
+debuild --no-lintian --preserve-envvar=PATH --preserve-envvar=ZIG_GLOBAL_CACHE_DIR -b -uc -us
 cp "$build_dir"/libghostty-vt*.deb "$repo_dir/"

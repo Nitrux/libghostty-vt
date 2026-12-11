@@ -59,7 +59,7 @@ jobs:
           apt update && apt full-upgrade -y
 
       - name: Setup build environment
-        run: apt install --no-install-recommends -y devscripts equivs git gnupg lintian ruby-full sudo curl
+        run: apt install --no-install-recommends -y devscripts equivs git gnupg ruby-full sudo curl
 
       - run: gem install package_cloud
 

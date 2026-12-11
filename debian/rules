@@ -13,6 +13,7 @@ CPU := x86_64_v3
 endif
 endif
 ZIG_FLAGS = --system $(CURDIR)/vendor -Dcpu=$(CPU)
+STATIC_LIBRARY = $(CURDIR)/debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libghostty-vt.a
 
 %:
 	dh $@
@@ -30,11 +31,16 @@ endif
 
 override_dh_auto_install:
 	DESTDIR=$(CURDIR)/debian/tmp $(ZIG) build $(ZIG_FLAGS) -Doptimize=ReleaseFast --prefix /usr --prefix-lib-dir lib/$(DEB_HOST_MULTIARCH) --cache-dir $(CURDIR)/.zig-cache
+	# Normalize Zig archive member paths before dh_strip processes the library.
+	printf 'CREATE %s\nADDLIB %s\nSAVE\nEND\n' "$(STATIC_LIBRARY).tmp" "$(STATIC_LIBRARY)" | $(AR) -M
+	mv "$(STATIC_LIBRARY).tmp" "$(STATIC_LIBRARY)"
 	$(CC) -o debian/smoke debian/smoke.c $$(PKG_CONFIG_LIBDIR=$(CURDIR)/debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig pkg-config --define-variable=prefix=$(CURDIR)/debian/tmp/usr --cflags --libs libghostty-vt)
 	LD_LIBRARY_PATH=$(CURDIR)/debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH) debian/smoke
+	$(CC) -o debian/smoke-static debian/smoke.c $$(PKG_CONFIG_LIBDIR=$(CURDIR)/debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig pkg-config --define-variable=prefix=$(CURDIR)/debian/tmp/usr --static --cflags --libs libghostty-vt-static)
+	debian/smoke-static
 
 override_dh_auto_clean:
-	rm -rf .zig-cache zig-out debian/smoke
+	rm -rf .zig-cache zig-out debian/smoke debian/smoke-static
 
 override_dh_missing:
 	dh_missing --fail-missing
